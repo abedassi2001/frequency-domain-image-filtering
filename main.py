@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
+from freq_filters import ideal_filter, butterworth_filter
 from fourier import fft2, pad_image
 from fourier import (
     fft2,
@@ -39,23 +40,38 @@ def main():
 
     F_centered = center_spectrum(F)
 
-    spectrum = log_spectrum(F_centered)
+    # Create the Ideal Low-Pass filter
+    H = butterworth_filter(F_centered.shape, 100, "L", order=2)
+    # Apply the filter
+    G = F_centered * H
 
-    plt.figure(figsize=(12, 6))
+    # Calculate spectra for visualization
+    original_spectrum = log_spectrum(F_centered)
+    filtered_spectrum = log_spectrum(G)
 
-    plt.subplot(1, 2, 1)
-    plt.imshow(image, cmap="gray", vmin=0, vmax=255)
-    plt.title("Original Image")
+    vmax = original_spectrum.max()
+
+    plt.figure(figsize=(15, 5))
+
+    plt.subplot(1, 3, 1)
+    plt.imshow(original_spectrum, cmap="gray",
+               vmin=0, vmax=vmax)
+    plt.title("Original Spectrum")
     plt.axis("off")
 
-    plt.subplot(1, 2, 2)
-    plt.imshow(spectrum, cmap="gray")
-    plt.title("Power Spectrum (Log Scale)")
+    plt.subplot(1, 3, 2)
+    plt.imshow(H, cmap="gray", vmin=0, vmax=1)
+    plt.title("Ideal Low-Pass Filter")
+    plt.axis("off")
+
+    plt.subplot(1, 3, 3)
+    plt.imshow(filtered_spectrum, cmap="gray",
+               vmin=0, vmax=vmax)
+    plt.title("Butterworth Low-Pass Filter")
     plt.axis("off")
 
     plt.tight_layout()
     plt.show()
-
 
 if __name__ == "__main__":
     main()        
